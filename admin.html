@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Poly Motion Fest 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Web.css">
+    <style>
+        body { padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        button { padding: 5px 10px; background: red; color: white; border: none; cursor: pointer; }
+        button:hover { background: darkred; }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel - Danh sách đăng ký tài khoản</h1>
+    <button onclick="window.location.href='Web.html'">Quay lại trang chủ</button>
+    <button onclick="logout()">Đăng xuất</button>
+    <button onclick="loadData()">Tải danh sách</button>
+    <button onclick="clearAll()">Xóa tất cả</button>
+
+    <h2>Đăng ký tài khoản</h2>
+    <table id="accountsTable">
+        <thead>
+            <tr>
+                <th>Họ và tên</th>
+                <th>Email</th>
+                <th>Mật khẩu</th>
+                <th>Thời gian</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="accountsBody">
+        </tbody>
+    </table>
+
+    <script>
+        function loadAccounts() {
+            console.log('Loading accounts...');
+            const accounts = JSON.parse(localStorage.getItem('userAccounts') || '[]');
+            console.log('Accounts:', accounts);
+            const tbody = document.getElementById('accountsBody');
+            tbody.innerHTML = '';
+            accounts.forEach((acc, index) => {
+                const row = `<tr>
+                    <td>${acc.regName}</td>
+                    <td>${acc.regEmail}</td>
+                    <td>${acc.regPass}</td>
+                    <td>${new Date(acc.timestamp).toLocaleString()}</td>
+                    <td><button onclick="deleteAccount(${index})">Xóa</button></td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function loadData() {
+            loadAccounts();
+        }
+
+        function deleteAccount(index) {
+            if (confirm('Bạn có chắc muốn xóa tài khoản này?')) {
+                let accounts = JSON.parse(localStorage.getItem('userAccounts') || '[]');
+                accounts.splice(index, 1);
+                localStorage.setItem('userAccounts', JSON.stringify(accounts));
+                loadAccounts();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = 'Web.html';
+        }
+
+        // Listen for storage changes
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'userAccounts') {
+                loadData();
+            }
+        });
+
+        // Add sample data if empty
+        if (!localStorage.getItem('userAccounts')) {
+            const sampleAcc = [
+                { regName: 'Admin User', regEmail: 'admin@example.com', regPass: 'password123', timestamp: new Date().toISOString() }
+            ];
+            localStorage.setItem('userAccounts', JSON.stringify(sampleAcc));
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
